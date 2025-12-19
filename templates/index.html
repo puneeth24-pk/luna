@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LunaBook - AI & ML Notebook</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-moon"></i> LunaBook</h1>
+                <span class="subtitle">AI & ML Notebook Environment</span>
+            </div>
+            <div class="header-right">
+                <button id="newNotebookBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Notebook
+                </button>
+                <button id="templatesBtn" class="btn btn-secondary">
+                    <i class="fas fa-code"></i> Templates
+                </button>
+                <button id="uploadBtn" class="btn btn-secondary">
+                    <i class="fas fa-upload"></i> Upload CSV
+                </button>
+                <button id="shareBtn" class="btn btn-secondary">
+                    <i class="fas fa-share"></i> Share
+                </button>
+                <button id="helpBtn" class="btn btn-secondary">
+                    <i class="fas fa-question-circle"></i> Help
+                </button>
+                <button id="installBtn" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Install Packages
+                </button>
+                <button id="mobileMenuBtn" class="btn btn-secondary mobile-menu-btn" style="display: none;">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="status-indicator">
+                    <span id="statusText">Ready</span>
+                    <div id="statusDot" class="status-dot ready"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="notebooks-header">
+                    <h3><i class="fas fa-book"></i> Notebooks</h3>
+                    <button id="toggleHistoryBtn" class="toggle-btn">
+                        <i class="fas fa-eye-slash"></i>
+                    </button>
+                </div>
+                <div id="notebooksList" class="notebooks-list" style="display: none;">
+                    <!-- Notebooks will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="contact-header">
+                    <h3><i class="fas fa-user"></i> Contact</h3>
+                    <button id="toggleContactBtn" class="toggle-btn">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div id="contactCard" class="contact-card">
+                    <p class="contact-name">LunaBook Support</p>
+                    <a href="tel:+919391098736" class="contact-link">
+                        <i class="fas fa-phone"></i> +91 9391098736
+                    </a>
+                    <a href="https://www.linkedin.com/in/puneeth-kumar-mandla-a03525326" target="_blank" class="contact-link">
+                        <i class="fab fa-linkedin"></i> LinkedIn
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="env-header">
+                    <h3><i class="fas fa-info-circle"></i> Environment</h3>
+                    <button id="toggleEnvBtn" class="toggle-btn">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div id="environmentInfo" class="environment-info">
+                    <div class="package-list">
+                        <div class="package-item">
+                            <i class="fas fa-cube"></i> numpy
+                        </div>
+                        <div class="package-item">
+                            <i class="fas fa-cube"></i> pandas
+                        </div>
+                        <div class="package-item">
+                            <i class="fas fa-cube"></i> matplotlib
+                        </div>
+                        <div class="package-item">
+                            <i class="fas fa-cube"></i> scikit-learn
+                        </div>
+                        <div class="package-item">
+                            <i class="fas fa-cube"></i> seaborn
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div id="welcomeScreen" class="welcome-screen">
+                <div class="welcome">
+                    <h2>🌙 Welcome to LunaBook</h2>
+                    <p>Your offline-first AI & ML notebook environment.</p>
+                    <ul>
+                        <li>✔ Auto-save notebooks</li>
+                        <li>✔ AI & ML lab ready</li>
+                        <li>✔ Exam-safe & offline</li>
+                    </ul>
+                    <button onclick="createNewNotebook()">Start Experiment</button>
+                </div>
+            </div>
+
+            <div id="notebookContainer" class="notebook-container" style="display: none;">
+                <div class="notebook-header">
+                    <input type="text" id="notebookTitle" class="notebook-title" placeholder="Untitled Notebook">
+                    <div class="notebook-info">
+                        <span id="cellCount">0 cells</span>
+                        <span id="lastSaved">Auto-saved</span>
+                    </div>
+                </div>
+
+                <div id="cellsContainer" class="cells-container">
+                    <!-- Cells will be added here -->
+                </div>
+
+                <div class="add-cell-container">
+                    <button id="addCellBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Code
+                    </button>
+                    <button id="addMarkdownBtn" class="btn btn-secondary">
+                        <i class="fas fa-font"></i> Markdown
+                    </button>
+                    <button id="runAllBtn" class="btn btn-secondary">
+                        <i class="fas fa-play-circle"></i> Run All
+                    </button>
+                    <button id="clearAllBtn" class="btn btn-secondary">
+                        <i class="fas fa-eraser"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="templatesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Experiment Templates</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="templatesList" class="templates-list">
+                    <!-- Templates will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload Dataset</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-area">
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.json" multiple style="display: none;">
+                    <div class="upload-dropzone" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to select dataset files</p>
+                        <small>Supports: CSV, Excel, JSON</small>
+                    </div>
+                </div>
+                <div class="dataset-browser">
+                    <h4>Available Datasets</h4>
+                    <div id="datasetsList" class="datasets-list">
+                        <!-- Available datasets will be shown here -->
+                    </div>
+                </div>
+                <div id="uploadResult" class="upload-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Share Notebook</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="share-options">
+                    <button class="btn btn-primary" onclick="lunabook.downloadIpynb()">
+                        <i class="fas fa-download"></i> Download .ipynb
+                    </button>
+                    <button class="btn btn-secondary" onclick="lunabook.exportToPython()">
+                        <i class="fas fa-file-code"></i> Export .py
+                    </button>
+                    <input type="file" id="importInput" accept=".ipynb,.json" style="display: none;">
+                    <button class="btn btn-secondary" onclick="document.getElementById('importInput').click()">
+                        <i class="fas fa-file-import"></i> Import .ipynb
+                    </button>
+                </div>
+                <div class="share-info">
+                    <p>Download as .ipynb to share with Jupyter/Colab users or import existing notebooks.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>LunaBook Guide & Help</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-content">
+                    <h4><i class="fas fa-rocket"></i> Quick Start</h4>
+                    <ol>
+                        <li><strong>Create Notebook:</strong> Click "New Notebook" to start</li>
+                        <li><strong>Add Cells:</strong> Click "Code" or "Markdown" buttons</li>
+                        <li><strong>Write Code:</strong> Type Python code in cells</li>
+                        <li><strong>Run Code:</strong> Click "Run" or press Ctrl+Enter</li>
+                        <li><strong>Auto-Save:</strong> Your work saves automatically</li>
+                    </ol>
+
+                    <h4><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h4>
+                    <ul>
+                        <li><strong>Ctrl + Enter:</strong> Run current cell</li>
+                        <li><strong>Shift + Enter:</strong> Run cell and add new cell</li>
+                    </ul>
+
+                    <h4><i class="fas fa-share-alt"></i> Sharing Notebooks</h4>
+                    <ol>
+                        <li>Click "Share" button</li>
+                        <li>Click "Download .ipynb"</li>
+                        <li>Share file with classmates via USB/email/cloud</li>
+                        <li>Others can import using "Import .ipynb"</li>
+                        <li>Compatible with Jupyter & Google Colab</li>
+                    </ol>
+
+                    <h4><i class="fas fa-code"></i> Features</h4>
+                    <ul>
+                        <li><strong>Templates:</strong> Pre-built AI/ML code examples</li>
+                        <li><strong>CSV Upload:</strong> Import datasets easily</li>
+                        <li><strong>Run All:</strong> Execute all cells at once</li>
+                        <li><strong>Clear All:</strong> Remove all outputs</li>
+                        <li><strong>Offline Mode:</strong> Works without internet</li>
+                    </ul>
+
+                    <h4><i class="fas fa-flask"></i> Pre-installed Libraries</h4>
+                    <p>numpy, pandas, matplotlib, scikit-learn, seaborn</p>
+
+                    <div class="contact-info">
+                        <h4><i class="fas fa-user"></i> Support Contact</h4>
+                        <p><strong>LUNA</strong>INDIA TECHNOLOGY</p>
+                        <p><strong>Phone:</strong> <a href="tel:+919391098736">+91 9391098736</a></p>
+                        <p><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/puneeth-kumar-mandla-a03525326" target="_blank">Connect on LinkedIn</a></p>
+                        <p class="help-note">For support, questions, or feedback, feel free to reach out!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="installModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Install Python Packages</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="install-content">
+                    <h4>Quick Install Commands</h4>
+                    <div class="install-commands">
+                        <button class="install-cmd-btn" onclick="lunabook.installPackages('numpy pandas matplotlib scikit-learn seaborn')">
+                            Install All AI/ML Packages
+                        </button>
+                        <button class="install-cmd-btn" onclick="lunabook.installPackages('numpy')">
+                            Install NumPy
+                        </button>
+                        <button class="install-cmd-btn" onclick="lunabook.installPackages('pandas')">
+                            Install Pandas
+                        </button>
+                        <button class="install-cmd-btn" onclick="lunabook.installPackages('matplotlib')">
+                            Install Matplotlib
+                        </button>
+                    </div>
+                    
+                    <h4>Manual Install</h4>
+                    <input type="text" id="packageInput" placeholder="Enter package name (e.g., numpy)" class="package-input">
+                    <button class="btn btn-primary" onclick="lunabook.installCustomPackage()">
+                        Install Package
+                    </button>
+                    
+                    <div class="install-info">
+                        <h4>Installation Instructions</h4>
+                        <p><strong>Option 1:</strong> Use buttons above for quick install</p>
+                        <p><strong>Option 2:</strong> Run in terminal:</p>
+                        <code>pip install numpy pandas matplotlib scikit-learn seaborn</code>
+                        <p><strong>Option 3:</strong> If in virtual environment:</p>
+                        <code>venv\Scripts\activate<br>pip install -r requirements.txt</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
